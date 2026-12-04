@@ -15,15 +15,15 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     )
     return [item.embedding for item in response.data]
 
-def get_namespace_vector_count() -> int:
+def get_namespace_vector_count(namespace: str = pinecone_namespace) -> int:
     stats = pinecone_index.describe_index_stats()
     namespaces = stats.namespaces or {}
-    ns_info = namespaces.get(pinecone_namespace)
+    ns_info = namespaces.get(namespace)
     if not ns_info:
         return 0
     return ns_info.vector_count or 0
 
-def upsert_chunks_to_pinecone(chunks: list[DocumentChunk]) -> int:
+def upsert_chunks_to_pinecone(chunks: list[DocumentChunk], namespace: str = pinecone_namespace) -> int:
     if not chunks:
         return 0
 
@@ -42,15 +42,15 @@ def upsert_chunks_to_pinecone(chunks: list[DocumentChunk]) -> int:
         for chunk, vector in zip(chunks, vectors)
     ]
 
-    pinecone_index.upsert(vectors=records, namespace=pinecone_namespace)
+    pinecone_index.upsert(vectors=records, namespace=namespace)
     return len(records)
 
-def search_relevant_chunks(question: str, top_k: int = top_k_results) -> list[dict]:
+def search_relevant_chunks(question: str, top_k: int = top_k_results, namespace: str  = pinecone_namespace) -> list[dict]:
     query_vector = embed_texts([question])[0]
     search_results = pinecone_index.query(
         vector=query_vector,
         top_k=top_k_results,
-        namespace=pinecone_namespace,
+        namespace=namespace,
         include_metadata=True
     )
     matches = search_results.matches or []

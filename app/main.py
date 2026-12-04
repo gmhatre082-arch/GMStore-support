@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from app.services.rag_service import ingest_knowledge_base
 from app.core.config import static_dir, store_name
 from app.api.routes import router
+from app.api.routes_v2 import router_v2 #for v2-semanticcunking
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,6 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(router_v2) #for v2-semanticcunking
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():
