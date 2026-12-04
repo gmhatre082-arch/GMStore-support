@@ -11,7 +11,7 @@ async def lifespan(app: FastAPI):
     ingest_knowledge_base(force=False)
     yield
 
-app = FastAPI(title="f{store_name} Customer Support RAG API", lifespan=lifespan)
+app = FastAPI(title=f"{store_name} Customer Support RAG API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
