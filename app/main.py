@@ -5,14 +5,15 @@ from contextlib import asynccontextmanager
 from app.services.rag_service import ingest_knowledge_base
 from app.core.config import static_dir, store_name
 from app.api.routes import router
-from app.api.routes_v2 import router_v2 #for v2-semanticcunking
+from app.api.routes_v2 import router_v2 #for V2-semanticChunking
+from app.api.routes_v3 import router_v3 #for V3-topkSimilarityThreshold
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ingest_knowledge_base(force=False)
     yield
 
-app = FastAPI(title="f{store_name} Customer Support RAG API", lifespan=lifespan)
+app = FastAPI(title=f"{store_name} Customer Support RAG API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,7 +23,8 @@ app.add_middleware(
 )
 
 app.include_router(router)
-app.include_router(router_v2) #for v2-semanticcunking
+app.include_router(router_v2) #for V2-semanticChunking
+app.include_router(router_v3) #for V3-topkSimilarityThreshold
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():

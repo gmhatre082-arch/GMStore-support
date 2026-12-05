@@ -7,6 +7,7 @@ from app.core.config import (
 )
 from app.models.schemas import DocumentChunk
 
+# for V1-fixedSizedChunkingWithOverlap
 def embed_texts(texts: list[str]) -> list[list[float]]:
     response = llm_client.embeddings.create(
         model= embedding_model,
@@ -45,6 +46,7 @@ def upsert_chunks_to_pinecone(chunks: list[DocumentChunk], namespace: str = pine
     pinecone_index.upsert(vectors=records, namespace=namespace)
     return len(records)
 
+# for V2-semanticChunking
 def search_relevant_chunks(question: str, top_k: int = top_k_results, namespace: str  = pinecone_namespace) -> list[dict]:
     query_vector = embed_texts([question])[0]
     search_results = pinecone_index.query(
@@ -67,6 +69,34 @@ def search_relevant_chunks(question: str, top_k: int = top_k_results, namespace:
             }
         )
     return retrieved
+
+
+# for V3-topkSimilarityThreshold
+def search_chunks_with_threshold(
+    question: str,
+    top_k: int = 4,
+    min_score: float = 0.35,
+    namespace: str = pinecone_namespace,
+) -> list[dict]:
+    query_vector = embed_texts([question])[0]
+    results = pinecone_index.query(
+        vector=query_vector,
+        top_k=top_k,
+        namespace=namespace,
+        include_metadata=True,
+    )
+
+    matches = results.get("matches", []) if isinstance(results, dict) else results.matches
+    filtered_chunks: list[dict] = []
+
+    for match in matches:
+        score = match["score"] if isinstance(match, dict) else match.score
+        metadata = match["metadata"] if isinstance(match, dict) else match.metadata
+        print(f"[v3 score: {score:.3f}] {metadata.get('source')}")
+        if score >= min_score:
+            filtered_chunks.append(metadata)
+
+    return filtered_chunks
 
 
 
