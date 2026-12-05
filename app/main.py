@@ -7,6 +7,7 @@ from app.core.config import static_dir, store_name
 from app.api.routes import router
 from app.api.routes_v2 import router_v2 #for V2-semanticChunking
 from app.api.routes_v3 import router_v3 #for V3-topkSimilarityThreshold
+from app.api.routes_v4 import router_v4 #for V4-metadatFiltering
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,6 +26,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(router_v2) #for V2-semanticChunking
 app.include_router(router_v3) #for V3-topkSimilarityThreshold
+app.include_router(router_v4) #for V4-metadatFiltering
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():

@@ -98,6 +98,38 @@ def search_chunks_with_threshold(
 
     return filtered_chunks
 
+# for V4-metadataFiltering
+def search_chunks_with_metadata_filter(
+    question: str,
+    source_filter: str | None = None,
+    top_k: int = 4,
+    min_score: float = 0.45,
+    namespace: str = pinecone_namespace,
+) -> list[dict]:
+    query_vector = embed_texts([question])[0]
+
+    pinecone_filter = {"source": {"$eq": source_filter}} if source_filter else None
+
+    results = pinecone_index.query(
+        vector=query_vector,
+        top_k=top_k,
+        namespace=namespace,
+        filter=pinecone_filter,
+        include_metadata=True,
+    )
+
+    matches = results.get("matches", []) if isinstance(results, dict) else results.matches
+    filtered_chunks: list[dict] = []
+
+    for match in matches:
+        score = match["score"] if isinstance(match, dict) else match.score
+        metadata = match["metadata"] if isinstance(match, dict) else match.metadata
+        print(f"[v4 score: {score:.3f}] {metadata.get('source')}")
+        if score >= min_score:
+            filtered_chunks.append(metadata)
+
+    return filtered_chunks
+
 
 
 
